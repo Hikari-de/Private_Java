@@ -15,7 +15,7 @@ public class HitShop {
     private static final List<Product> products = new ArrayList<>();
     private static final List<Order> orders = new ArrayList<>();
 
-    private static String readText(String prompt) {
+    private static String readText(String prompt) { // hàm đọc dữ liệu 
         while (true) {
             System.out.print(prompt);
             String text = sc.nextLine().trim();
@@ -57,7 +57,22 @@ public class HitShop {
         return null;
     }
 
+    private static Order findOrder(String id) {
+        for (Order o : orders) {
+            if (o.getId().equalsIgnoreCase(id)) {
+                return o;
+            }
+        }
+        return null;
+    }
+
     public static void addOrder() {
+        String orderId = readText("Enter order ID: ");
+        if (findOrder(orderId) != null) {
+            System.out.println("Order ID already exists.");
+            return;
+        }
+
         System.out.println("\n===== CUSTOMER INFO =====");
         String customerId = readText("Enter customer ID: ");
         String customerName = readText("Enter customer name: ");
@@ -113,7 +128,7 @@ public class HitShop {
             return;
         }
 
-        orders.add(new Order(customer, product, quantity));
+        orders.add(new Order(orderId, customer, product, quantity));
         products.add(product);
         System.out.println("Order added successfully!");
     }
@@ -128,7 +143,8 @@ public class HitShop {
 
         for (int i = 0; i < orders.size(); i++) {
             Order order = orders.get(i);
-            System.out.println((i + 1) + ". Customer: " + order.getCustomer());
+            System.out.println((i + 1) + ". Order ID: " + order.getId()
+                    + " | Customer: " + order.getCustomer());
             System.out.println("   Product: " + order.getProduct());
             System.out.println("   Quantity: " + order.getQuantity()
                     + " | Total: " + order.getTotal());
@@ -142,9 +158,9 @@ public class HitShop {
         }
 
         printOrders();
-        int number = readInt("Enter order number to update: ");
+        Order order = findOrder(readText("Enter order ID to update: "));
 
-        if (number < 1 || number > orders.size()) {
+        if (order == null) {
             System.out.println("Order not found.");
             return;
         }
@@ -155,7 +171,7 @@ public class HitShop {
             return;
         }
 
-        orders.get(number - 1).setQuantity(quantity);
+        order.setQuantity(quantity);
         System.out.println("Order updated successfully!");
     }
 
@@ -166,14 +182,14 @@ public class HitShop {
         }
 
         printOrders();
-        int number = readInt("Enter order number to delete: ");
+        Order order = findOrder(readText("Enter order ID to delete: "));
 
-        if (number < 1 || number > orders.size()) {
+        if (order == null) {
             System.out.println("Order not found.");
             return;
         }
 
-        orders.remove(number - 1);
+        orders.remove(order);
         System.out.println("Order deleted successfully!");
     }
 
